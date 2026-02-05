@@ -1,0 +1,8 @@
+# Flyway configuration example for Postgres.
+# Copy to flyway.conf and update values for your environment.
+flyway.url=jdbc:postgresql://localhost:5432/puresqls
+flyway.user=postgres
+flyway.password=postgres
+flyway.schemas=public
+flyway.locations=filesystem:migrations
+flyway.connectRetries=3

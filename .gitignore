@@ -35,3 +35,7 @@ Thumbs.db
 
 # NuGet packages (if created locally)
 *.nupkg
+
+# Flyway
+flyway.conf
+flyway.local.conf
