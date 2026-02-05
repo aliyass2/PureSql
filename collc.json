@@ -1,0 +1,266 @@
+{
+    "info": {
+      "_postman_id": "0b5e5ef4-0a8d-4b31-9b5c-5f21b2f8b6b8",
+      "name": "PureSql Auth API",
+      "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "variable": [
+      { "key": "baseUrl", "value": "http://localhost:5029" },
+      { "key": "accessToken", "value": "" },
+      { "key": "refreshToken", "value": "" },
+      { "key": "introspectionKey", "value": "" },
+      { "key": "userId", "value": "" }
+    ],
+    "event": [
+      {
+        "listen": "prerequest",
+        "script": {
+          "type": "text/javascript",
+          "exec": [
+            "const token = pm.environment.get(\"accessToken\");",
+            "if (token) {",
+            "  pm.request.headers.upsert({ key: \"Authorization\", value: `Bearer ${token}` });",
+            "}",
+            "",
+            "const introspectionKey = pm.environment.get(\"introspectionKey\");",
+            "const url = pm.request.url.toString();",
+            "if (introspectionKey && url.includes(\"/auth/introspect\")) {",
+            "  pm.request.headers.upsert({ key: \"X-Introspection-Key\", value: introspectionKey });",
+            "}"
+          ]
+        }
+      }
+    ],
+    "item": [
+      {
+        "name": "Auth",
+        "item": [
+          {
+            "name": "Register",
+            "request": {
+              "method": "POST",
+              "header": [
+                { "key": "Content-Type", "value": "application/json" }
+              ],
+              "url": { "raw": "{{baseUrl}}/auth/register", "host": ["{{baseUrl}}"], "path": ["auth", "register"] },
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"email\": \"user@site.com\",\n  \"password\": \"StrongP@ss1\",\n  \"username\": \"user1\",\n  \"fullName\": \"User One\",\n  \"location\": \"NYC\"\n}"
+              }
+            }
+          },
+          {
+            "name": "Login",
+            "request": {
+              "method": "POST",
+              "header": [
+                { "key": "Content-Type", "value": "application/json" }
+              ],
+              "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] },
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"identifier\": \"admin\",\n  \"password\": \"Admin@123\"\n}"
+              }
+            }
+          },
+          {
+            "name": "Refresh",
+            "request": {
+              "method": "POST",
+              "header": [
+                { "key": "Content-Type", "value": "application/json" }
+              ],
+              "url": { "raw": "{{baseUrl}}/auth/refresh", "host": ["{{baseUrl}}"], "path": ["auth", "refresh"] },
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"
+              }
+            }
+          },
+          {
+            "name": "Logout",
+            "request": {
+              "method": "POST",
+              "header": [
+                { "key": "Content-Type", "value": "application/json" }
+              ],
+              "auth": {
+                "type": "bearer",
+                "bearer": [
+                  { "key": "token", "value": "{{accessToken}}" }
+                ]
+              },
+              "url": { "raw": "{{baseUrl}}/auth/logout", "host": ["{{baseUrl}}"], "path": ["auth", "logout"] },
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"
+              }
+            }
+          },
+          {
+            "name": "Request Password Reset",
+            "request": {
+              "method": "POST",
+              "header": [
+                { "key": "Content-Type", "value": "application/json" }
+              ],
+              "url": { "raw": "{{baseUrl}}/auth/request-password-reset", "host": ["{{baseUrl}}"], "path": ["auth", "request-password-reset"] },
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"email\": \"user@site.com\"\n}"
+              }
+            }
+          },
+          {
+            "name": "Reset Password",
+            "request": {
+              "method": "POST",
+              "header": [
+                { "key": "Content-Type", "value": "application/json" }
+              ],
+              "url": { "raw": "{{baseUrl}}/auth/reset-password", "host": ["{{baseUrl}}"], "path": ["auth", "reset-password"] },
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"token\": \"<reset-token>\",\n  \"newPassword\": \"NewStrongP@ss1\"\n}"
+              }
+            }
+          },
+          {
+            "name": "Request Email Verification",
+            "request": {
+              "method": "POST",
+              "header": [
+                { "key": "Content-Type", "value": "application/json" }
+              ],
+              "auth": {
+                "type": "bearer",
+                "bearer": [
+                  { "key": "token", "value": "{{accessToken}}" }
+                ]
+              },
+              "url": { "raw": "{{baseUrl}}/auth/request-email-verification", "host": ["{{baseUrl}}"], "path": ["auth", "request-email-verification"] }
+            }
+          },
+          {
+            "name": "Verify Email",
+            "request": {
+              "method": "POST",
+              "header": [
+                { "key": "Content-Type", "value": "application/json" }
+              ],
+              "url": { "raw": "{{baseUrl}}/auth/verify-email", "host": ["{{baseUrl}}"], "path": ["auth", "verify-email"] },
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"token\": \"<verification-token>\"\n}"
+              }
+            }
+          },
+          {
+            "name": "Introspect",
+            "request": {
+              "method": "POST",
+              "header": [
+                { "key": "Content-Type", "value": "application/json" },
+                { "key": "X-Introspection-Key", "value": "{{introspectionKey}}" }
+              ],
+              "url": { "raw": "{{baseUrl}}/auth/introspect", "host": ["{{baseUrl}}"], "path": ["auth", "introspect"] },
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"token\": \"{{accessToken}}\"\n}"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "name": "Users",
+        "item": [
+          {
+            "name": "Get All Users (admin)",
+            "request": {
+              "method": "GET",
+              "auth": {
+                "type": "bearer",
+                "bearer": [
+                  { "key": "token", "value": "{{accessToken}}" }
+                ]
+              },
+              "url": { "raw": "{{baseUrl}}/users", "host": ["{{baseUrl}}"], "path": ["users"] }
+            }
+          },
+          {
+            "name": "Get Me",
+            "request": {
+              "method": "GET",
+              "auth": {
+                "type": "bearer",
+                "bearer": [
+                  { "key": "token", "value": "{{accessToken}}" }
+                ]
+              },
+              "url": { "raw": "{{baseUrl}}/users/me", "host": ["{{baseUrl}}"], "path": ["users", "me"] }
+            }
+          },
+          {
+            "name": "Get User By Id",
+            "request": {
+              "method": "GET",
+              "auth": {
+                "type": "bearer",
+                "bearer": [
+                  { "key": "token", "value": "{{accessToken}}" }
+                ]
+              },
+              "url": { "raw": "{{baseUrl}}/users/{{userId}}", "host": ["{{baseUrl}}"], "path": ["users", "{{userId}}"] }
+            }
+          },
+          {
+            "name": "Update User",
+            "request": {
+              "method": "PATCH",
+              "header": [
+                { "key": "Content-Type", "value": "application/json" }
+              ],
+              "auth": {
+                "type": "bearer",
+                "bearer": [
+                  { "key": "token", "value": "{{accessToken}}" }
+                ]
+              },
+              "url": { "raw": "{{baseUrl}}/users/{{userId}}", "host": ["{{baseUrl}}"], "path": ["users", "{{userId}}"] },
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"fullName\": \"Updated Name\",\n  \"location\": \"Updated Location\"\n}"
+              }
+            }
+          },
+          {
+            "name": "Delete User",
+            "request": {
+              "method": "DELETE",
+              "auth": {
+                "type": "bearer",
+                "bearer": [
+                  { "key": "token", "value": "{{accessToken}}" }
+                ]
+              },
+              "url": { "raw": "{{baseUrl}}/users/{{userId}}", "host": ["{{baseUrl}}"], "path": ["users", "{{userId}}"] }
+            }
+          }
+        ]
+      },
+      {
+        "name": "Ops",
+        "item": [
+          {
+            "name": "Health",
+            "request": {
+              "method": "GET",
+              "url": { "raw": "{{baseUrl}}/health", "host": ["{{baseUrl}}"], "path": ["health"] }
+            }
+          }
+        ]
+      }
+    ]
+  }
+  
