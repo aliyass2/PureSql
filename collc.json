@@ -1,266 +1,1228 @@
 {
-    "info": {
-      "_postman_id": "0b5e5ef4-0a8d-4b31-9b5c-5f21b2f8b6b8",
-      "name": "PureSql Auth API",
-      "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
-    },
-    "variable": [
-      { "key": "baseUrl", "value": "http://localhost:5029" },
-      { "key": "accessToken", "value": "" },
-      { "key": "refreshToken", "value": "" },
-      { "key": "introspectionKey", "value": "" },
-      { "key": "userId", "value": "" }
-    ],
-    "event": [
-      {
-        "listen": "prerequest",
-        "script": {
-          "type": "text/javascript",
-          "exec": [
-            "const token = pm.environment.get(\"accessToken\");",
-            "if (token) {",
-            "  pm.request.headers.upsert({ key: \"Authorization\", value: `Bearer ${token}` });",
-            "}",
-            "",
-            "const introspectionKey = pm.environment.get(\"introspectionKey\");",
-            "const url = pm.request.url.toString();",
-            "if (introspectionKey && url.includes(\"/auth/introspect\")) {",
-            "  pm.request.headers.upsert({ key: \"X-Introspection-Key\", value: introspectionKey });",
-            "}"
-          ]
-        }
-      }
-    ],
-    "item": [
-      {
-        "name": "Auth",
-        "item": [
-          {
-            "name": "Register",
-            "request": {
-              "method": "POST",
-              "header": [
-                { "key": "Content-Type", "value": "application/json" }
+    "info":  {
+                 "_postman_id":  "0b5e5ef4-0a8d-4b31-9b5c-5f21b2f8b6b8",
+                 "name":  "PureSql Auth API",
+                 "schema":  "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+             },
+    "variable":  [
+                     {
+                         "key":  "baseUrl",
+                         "value":  "http://localhost:5029"
+                     },
+                     {
+                         "key":  "accessToken",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "refreshToken",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "introspectionKey",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "userId",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "idempotencyKey",
+                         "value":  "idem_1001"
+                     },
+                     {
+                         "key":  "webhookKey",
+                         "value":  ""
+                     }
+                 ],
+    "event":  [
+                  {
+                      "listen":  "prerequest",
+                      "script":  {
+                                     "type":  "text/javascript",
+                                     "exec":  [
+                                                  "const token = pm.environment.get(\"accessToken\");",
+                                                  "if (token) {",
+                                                  "  pm.request.headers.upsert({ key: \"Authorization\", value: `Bearer ${token}` });",
+                                                  "}",
+                                                  "",
+                                                  "const introspectionKey = pm.environment.get(\"introspectionKey\");",
+                                                  "const url = pm.request.url.toString();",
+                                                  "if (introspectionKey \u0026\u0026 url.includes(\"/auth/introspect\")) {",
+                                                  "  pm.request.headers.upsert({ key: \"X-Introspection-Key\", value: introspectionKey });",
+                                                  "}"
+                                              ]
+                                 }
+                  }
               ],
-              "url": { "raw": "{{baseUrl}}/auth/register", "host": ["{{baseUrl}}"], "path": ["auth", "register"] },
-              "body": {
-                "mode": "raw",
-                "raw": "{\n  \"email\": \"user@site.com\",\n  \"password\": \"StrongP@ss1\",\n  \"username\": \"user1\",\n  \"fullName\": \"User One\",\n  \"location\": \"NYC\"\n}"
-              }
-            }
-          },
-          {
-            "name": "Login",
-            "request": {
-              "method": "POST",
-              "header": [
-                { "key": "Content-Type", "value": "application/json" }
-              ],
-              "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] },
-              "body": {
-                "mode": "raw",
-                "raw": "{\n  \"identifier\": \"admin\",\n  \"password\": \"Admin@123\"\n}"
-              }
-            }
-          },
-          {
-            "name": "Refresh",
-            "request": {
-              "method": "POST",
-              "header": [
-                { "key": "Content-Type", "value": "application/json" }
-              ],
-              "url": { "raw": "{{baseUrl}}/auth/refresh", "host": ["{{baseUrl}}"], "path": ["auth", "refresh"] },
-              "body": {
-                "mode": "raw",
-                "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"
-              }
-            }
-          },
-          {
-            "name": "Logout",
-            "request": {
-              "method": "POST",
-              "header": [
-                { "key": "Content-Type", "value": "application/json" }
-              ],
-              "auth": {
-                "type": "bearer",
-                "bearer": [
-                  { "key": "token", "value": "{{accessToken}}" }
-                ]
-              },
-              "url": { "raw": "{{baseUrl}}/auth/logout", "host": ["{{baseUrl}}"], "path": ["auth", "logout"] },
-              "body": {
-                "mode": "raw",
-                "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"
-              }
-            }
-          },
-          {
-            "name": "Request Password Reset",
-            "request": {
-              "method": "POST",
-              "header": [
-                { "key": "Content-Type", "value": "application/json" }
-              ],
-              "url": { "raw": "{{baseUrl}}/auth/request-password-reset", "host": ["{{baseUrl}}"], "path": ["auth", "request-password-reset"] },
-              "body": {
-                "mode": "raw",
-                "raw": "{\n  \"email\": \"user@site.com\"\n}"
-              }
-            }
-          },
-          {
-            "name": "Reset Password",
-            "request": {
-              "method": "POST",
-              "header": [
-                { "key": "Content-Type", "value": "application/json" }
-              ],
-              "url": { "raw": "{{baseUrl}}/auth/reset-password", "host": ["{{baseUrl}}"], "path": ["auth", "reset-password"] },
-              "body": {
-                "mode": "raw",
-                "raw": "{\n  \"token\": \"<reset-token>\",\n  \"newPassword\": \"NewStrongP@ss1\"\n}"
-              }
-            }
-          },
-          {
-            "name": "Request Email Verification",
-            "request": {
-              "method": "POST",
-              "header": [
-                { "key": "Content-Type", "value": "application/json" }
-              ],
-              "auth": {
-                "type": "bearer",
-                "bearer": [
-                  { "key": "token", "value": "{{accessToken}}" }
-                ]
-              },
-              "url": { "raw": "{{baseUrl}}/auth/request-email-verification", "host": ["{{baseUrl}}"], "path": ["auth", "request-email-verification"] }
-            }
-          },
-          {
-            "name": "Verify Email",
-            "request": {
-              "method": "POST",
-              "header": [
-                { "key": "Content-Type", "value": "application/json" }
-              ],
-              "url": { "raw": "{{baseUrl}}/auth/verify-email", "host": ["{{baseUrl}}"], "path": ["auth", "verify-email"] },
-              "body": {
-                "mode": "raw",
-                "raw": "{\n  \"token\": \"<verification-token>\"\n}"
-              }
-            }
-          },
-          {
-            "name": "Introspect",
-            "request": {
-              "method": "POST",
-              "header": [
-                { "key": "Content-Type", "value": "application/json" },
-                { "key": "X-Introspection-Key", "value": "{{introspectionKey}}" }
-              ],
-              "url": { "raw": "{{baseUrl}}/auth/introspect", "host": ["{{baseUrl}}"], "path": ["auth", "introspect"] },
-              "body": {
-                "mode": "raw",
-                "raw": "{\n  \"token\": \"{{accessToken}}\"\n}"
-              }
-            }
-          }
-        ]
-      },
-      {
-        "name": "Users",
-        "item": [
-          {
-            "name": "Get All Users (admin)",
-            "request": {
-              "method": "GET",
-              "auth": {
-                "type": "bearer",
-                "bearer": [
-                  { "key": "token", "value": "{{accessToken}}" }
-                ]
-              },
-              "url": { "raw": "{{baseUrl}}/users", "host": ["{{baseUrl}}"], "path": ["users"] }
-            }
-          },
-          {
-            "name": "Get Me",
-            "request": {
-              "method": "GET",
-              "auth": {
-                "type": "bearer",
-                "bearer": [
-                  { "key": "token", "value": "{{accessToken}}" }
-                ]
-              },
-              "url": { "raw": "{{baseUrl}}/users/me", "host": ["{{baseUrl}}"], "path": ["users", "me"] }
-            }
-          },
-          {
-            "name": "Get User By Id",
-            "request": {
-              "method": "GET",
-              "auth": {
-                "type": "bearer",
-                "bearer": [
-                  { "key": "token", "value": "{{accessToken}}" }
-                ]
-              },
-              "url": { "raw": "{{baseUrl}}/users/{{userId}}", "host": ["{{baseUrl}}"], "path": ["users", "{{userId}}"] }
-            }
-          },
-          {
-            "name": "Update User",
-            "request": {
-              "method": "PATCH",
-              "header": [
-                { "key": "Content-Type", "value": "application/json" }
-              ],
-              "auth": {
-                "type": "bearer",
-                "bearer": [
-                  { "key": "token", "value": "{{accessToken}}" }
-                ]
-              },
-              "url": { "raw": "{{baseUrl}}/users/{{userId}}", "host": ["{{baseUrl}}"], "path": ["users", "{{userId}}"] },
-              "body": {
-                "mode": "raw",
-                "raw": "{\n  \"fullName\": \"Updated Name\",\n  \"location\": \"Updated Location\"\n}"
-              }
-            }
-          },
-          {
-            "name": "Delete User",
-            "request": {
-              "method": "DELETE",
-              "auth": {
-                "type": "bearer",
-                "bearer": [
-                  { "key": "token", "value": "{{accessToken}}" }
-                ]
-              },
-              "url": { "raw": "{{baseUrl}}/users/{{userId}}", "host": ["{{baseUrl}}"], "path": ["users", "{{userId}}"] }
-            }
-          }
-        ]
-      },
-      {
-        "name": "Ops",
-        "item": [
-          {
-            "name": "Health",
-            "request": {
-              "method": "GET",
-              "url": { "raw": "{{baseUrl}}/health", "host": ["{{baseUrl}}"], "path": ["health"] }
-            }
-          }
-        ]
-      }
-    ]
-  }
-  
+    "item":  [
+                 {
+                     "name":  "Auth",
+                     "item":  [
+                                  {
+                                      "name":  "Register",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/auth/register",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "auth",
+                                                                               "register"
+                                                                           ]
+                                                              },
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"email\": \"user@site.com\",\n  \"password\": \"StrongP@ss1\",\n  \"username\": \"user1\",\n  \"fullName\": \"User One\",\n  \"location\": \"NYC\"\n}"
+                                                               }
+                                                  }
+                                  },
+                                  {
+                                      "name":  "Login",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/auth/login",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "auth",
+                                                                               "login"
+                                                                           ]
+                                                              },
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"identifier\": \"admin\",\n  \"password\": \"Admin@123\"\n}"
+                                                               }
+                                                  }
+                                  },
+                                  {
+                                      "name":  "Refresh",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/auth/refresh",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "auth",
+                                                                               "refresh"
+                                                                           ]
+                                                              },
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"
+                                                               }
+                                                  }
+                                  },
+                                  {
+                                      "name":  "Logout",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "auth":  {
+                                                                   "type":  "bearer",
+                                                                   "bearer":  [
+                                                                                  {
+                                                                                      "key":  "token",
+                                                                                      "value":  "{{accessToken}}"
+                                                                                  }
+                                                                              ]
+                                                               },
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/auth/logout",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "auth",
+                                                                               "logout"
+                                                                           ]
+                                                              },
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"
+                                                               }
+                                                  }
+                                  },
+                                  {
+                                      "name":  "Request Password Reset",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/auth/request-password-reset",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "auth",
+                                                                               "request-password-reset"
+                                                                           ]
+                                                              },
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"email\": \"user@site.com\"\n}"
+                                                               }
+                                                  }
+                                  },
+                                  {
+                                      "name":  "Reset Password",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/auth/reset-password",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "auth",
+                                                                               "reset-password"
+                                                                           ]
+                                                              },
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"token\": \"\u003creset-token\u003e\",\n  \"newPassword\": \"NewStrongP@ss1\"\n}"
+                                                               }
+                                                  }
+                                  },
+                                  {
+                                      "name":  "Request Email Verification",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "auth":  {
+                                                                   "type":  "bearer",
+                                                                   "bearer":  [
+                                                                                  {
+                                                                                      "key":  "token",
+                                                                                      "value":  "{{accessToken}}"
+                                                                                  }
+                                                                              ]
+                                                               },
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/auth/request-email-verification",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "auth",
+                                                                               "request-email-verification"
+                                                                           ]
+                                                              }
+                                                  }
+                                  },
+                                  {
+                                      "name":  "Verify Email",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/auth/verify-email",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "auth",
+                                                                               "verify-email"
+                                                                           ]
+                                                              },
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"token\": \"\u003cverification-token\u003e\"\n}"
+                                                               }
+                                                  }
+                                  },
+                                  {
+                                      "name":  "Introspect",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     },
+                                                                     {
+                                                                         "key":  "X-Introspection-Key",
+                                                                         "value":  "{{introspectionKey}}"
+                                                                     }
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/auth/introspect",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "auth",
+                                                                               "introspect"
+                                                                           ]
+                                                              },
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"token\": \"{{accessToken}}\"\n}"
+                                                               }
+                                                  }
+                                  }
+                              ]
+                 },
+                 {
+                     "name":  "Users",
+                     "item":  [
+                                  {
+                                      "name":  "Get All Users (admin)",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "auth":  {
+                                                                   "type":  "bearer",
+                                                                   "bearer":  [
+                                                                                  {
+                                                                                      "key":  "token",
+                                                                                      "value":  "{{accessToken}}"
+                                                                                  }
+                                                                              ]
+                                                               },
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/users",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "users"
+                                                                           ]
+                                                              }
+                                                  }
+                                  },
+                                  {
+                                      "name":  "Get Me",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "auth":  {
+                                                                   "type":  "bearer",
+                                                                   "bearer":  [
+                                                                                  {
+                                                                                      "key":  "token",
+                                                                                      "value":  "{{accessToken}}"
+                                                                                  }
+                                                                              ]
+                                                               },
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/users/me",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "users",
+                                                                               "me"
+                                                                           ]
+                                                              }
+                                                  }
+                                  },
+                                  {
+                                      "name":  "Get User By Id",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "auth":  {
+                                                                   "type":  "bearer",
+                                                                   "bearer":  [
+                                                                                  {
+                                                                                      "key":  "token",
+                                                                                      "value":  "{{accessToken}}"
+                                                                                  }
+                                                                              ]
+                                                               },
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/users/{{userId}}",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "users",
+                                                                               "{{userId}}"
+                                                                           ]
+                                                              }
+                                                  }
+                                  },
+                                  {
+                                      "name":  "Update User",
+                                      "request":  {
+                                                      "method":  "PATCH",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "auth":  {
+                                                                   "type":  "bearer",
+                                                                   "bearer":  [
+                                                                                  {
+                                                                                      "key":  "token",
+                                                                                      "value":  "{{accessToken}}"
+                                                                                  }
+                                                                              ]
+                                                               },
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/users/{{userId}}",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "users",
+                                                                               "{{userId}}"
+                                                                           ]
+                                                              },
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"fullName\": \"Updated Name\",\n  \"location\": \"Updated Location\"\n}"
+                                                               }
+                                                  }
+                                  },
+                                  {
+                                      "name":  "Delete User",
+                                      "request":  {
+                                                      "method":  "DELETE",
+                                                      "auth":  {
+                                                                   "type":  "bearer",
+                                                                   "bearer":  [
+                                                                                  {
+                                                                                      "key":  "token",
+                                                                                      "value":  "{{accessToken}}"
+                                                                                  }
+                                                                              ]
+                                                               },
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/users/{{userId}}",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "users",
+                                                                               "{{userId}}"
+                                                                           ]
+                                                              }
+                                                  }
+                                  }
+                              ]
+                 },
+                 {
+                     "name":  "Ops",
+                     "item":  [
+                                  {
+                                      "name":  "Health",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/health",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "health"
+                                                                           ]
+                                                              }
+                                                  }
+                                  }
+                              ]
+                 },
+                 {
+                     "name":  "Catalog",
+                     "item":  [
+                                  {
+                                      "name":  "Get Categories",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/catalog/categories",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "catalog",
+                                                                               "categories"
+                                                                           ]
+                                                              },
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  ""
+                                                               }
+                                                  }
+                                  },
+                                  {
+                                      "name":  "Get Products",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/catalog/products",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "catalog",
+                                                                               "products"
+                                                                           ]
+                                                              },
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  ""
+                                                               }
+                                                  }
+                                  },
+                                  {
+                                      "name":  "Get Product By Slug",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/catalog/products/running-shoe-x",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "catalog",
+                                                                               "products",
+                                                                               "running-shoe-x"
+                                                                           ]
+                                                              },
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  ""
+                                                               }
+                                                  }
+                                  },
+                                  {
+                                      "name":  "Get Category Products",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/catalog/categories/shoes/products",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "catalog",
+                                                                               "categories",
+                                                                               "shoes",
+                                                                               "products"
+                                                                           ]
+                                                              },
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  ""
+                                                               }
+                                                  }
+                                  }
+                              ]
+                 },
+                 {
+                     "name":  "Addresses",
+                     "item":  [
+                                  {
+                                      "name":  "Get Addresses",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/addresses",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "addresses"
+                                                                           ]
+                                                              },
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  ""
+                                                               }
+                                                  }
+                                  },
+                                  {
+                                      "name":  "Create Address",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/addresses",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "addresses"
+                                                                           ]
+                                                              },
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"label\": \"Home\",\n  \"fullName\": \"User One\",\n  \"phone\": \"+12025550123\",\n  \"line1\": \"123 Main St\",\n  \"line2\": null,\n  \"city\": \"New York\",\n  \"state\": \"NY\",\n  \"postalCode\": \"10001\",\n  \"countryCode\": \"US\",\n  \"isDefaultShipping\": true,\n  \"isDefaultBilling\": true\n}"
+                                                               }
+                                                  }
+                                  },
+                                  {
+                                      "name":  "Set Default Shipping",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/addresses/\u003caddress-id\u003e/set-default-shipping",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "addresses",
+                                                                               "\u003caddress-id\u003e",
+                                                                               "set-default-shipping"
+                                                                           ]
+                                                              },
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  ""
+                                                               }
+                                                  }
+                                  },
+                                  {
+                                      "name":  "Set Default Billing",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/addresses/\u003caddress-id\u003e/set-default-billing",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "addresses",
+                                                                               "\u003caddress-id\u003e",
+                                                                               "set-default-billing"
+                                                                           ]
+                                                              },
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  ""
+                                                               }
+                                                  }
+                                  }
+                              ]
+                 },
+                 {
+                     "name":  "Cart",
+                     "item":  [
+                                  {
+                                      "name":  "Get Cart",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/cart",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "cart"
+                                                                           ]
+                                                              },
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  ""
+                                                               }
+                                                  }
+                                  },
+                                  {
+                                      "name":  "Add Cart Item",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/cart/items",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "cart",
+                                                                               "items"
+                                                                           ]
+                                                              },
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"variantId\": \"\u003cvariant-id\u003e\",\n  \"quantity\": 2\n}"
+                                                               }
+                                                  }
+                                  },
+                                  {
+                                      "name":  "Update Cart Item",
+                                      "request":  {
+                                                      "method":  "PATCH",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/cart/items/\u003citem-id\u003e",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "cart",
+                                                                               "items",
+                                                                               "\u003citem-id\u003e"
+                                                                           ]
+                                                              },
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"quantity\": 1\n}"
+                                                               }
+                                                  }
+                                  },
+                                  {
+                                      "name":  "Remove Cart Item",
+                                      "request":  {
+                                                      "method":  "DELETE",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/cart/items/\u003citem-id\u003e",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "cart",
+                                                                               "items",
+                                                                               "\u003citem-id\u003e"
+                                                                           ]
+                                                              },
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  ""
+                                                               }
+                                                  }
+                                  },
+                                  {
+                                      "name":  "Clear Cart",
+                                      "request":  {
+                                                      "method":  "DELETE",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/cart",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "cart"
+                                                                           ]
+                                                              },
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  ""
+                                                               }
+                                                  }
+                                  }
+                              ]
+                 },
+                 {
+                     "name":  "Checkout",
+                     "item":  [
+                                  {
+                                      "name":  "Checkout Preview",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/checkout/preview",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "checkout",
+                                                                               "preview"
+                                                                           ]
+                                                              },
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"shippingAddressId\": \"\u003cshipping-address-id\u003e\",\n  \"billingAddressId\": \"\u003cbilling-address-id\u003e\"\n}"
+                                                               }
+                                                  }
+                                  },
+                                  {
+                                      "name":  "Checkout Confirm",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Idempotency-Key",
+                                                                         "value":  "{{idempotencyKey}}"
+                                                                     }
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/checkout/confirm",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "checkout",
+                                                                               "confirm"
+                                                                           ]
+                                                              },
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"shippingAddressId\": \"\u003cshipping-address-id\u003e\",\n  \"billingAddressId\": \"\u003cbilling-address-id\u003e\",\n  \"paymentProvider\": \"mock\",\n  \"note\": \"Leave at door\"\n}"
+                                                               }
+                                                  }
+                                  }
+                              ]
+                 },
+                 {
+                     "name":  "Orders",
+                     "item":  [
+                                  {
+                                      "name":  "List Orders",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/orders",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "orders"
+                                                                           ]
+                                                              },
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  ""
+                                                               }
+                                                  }
+                                  },
+                                  {
+                                      "name":  "Get Order By Id",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/orders/\u003corder-id\u003e",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "orders",
+                                                                               "\u003corder-id\u003e"
+                                                                           ]
+                                                              },
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  ""
+                                                               }
+                                                  }
+                                  },
+                                  {
+                                      "name":  "Cancel Order",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/orders/\u003corder-id\u003e/cancel",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "orders",
+                                                                               "\u003corder-id\u003e",
+                                                                               "cancel"
+                                                                           ]
+                                                              },
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  ""
+                                                               }
+                                                  }
+                                  },
+                                  {
+                                      "name":  "Request Return",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/orders/\u003corder-id\u003e/return-request",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "orders",
+                                                                               "\u003corder-id\u003e",
+                                                                               "return-request"
+                                                                           ]
+                                                              },
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  ""
+                                                               }
+                                                  }
+                                  }
+                              ]
+                 },
+                 {
+                     "name":  "Admin Catalog",
+                     "item":  [
+                                  {
+                                      "name":  "Create Category",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/admin/catalog/categories",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "admin",
+                                                                               "catalog",
+                                                                               "categories"
+                                                                           ]
+                                                              },
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"name\": \"Shoes\",\n  \"slug\": \"shoes\",\n  \"description\": \"All shoes\",\n  \"parentId\": null,\n  \"sortOrder\": 0,\n  \"isActive\": true\n}"
+                                                               }
+                                                  }
+                                  },
+                                  {
+                                      "name":  "Create Product",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/admin/catalog/products",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "admin",
+                                                                               "catalog",
+                                                                               "products"
+                                                                           ]
+                                                              },
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"slug\": \"running-shoe-x\",\n  \"name\": \"Running Shoe X\",\n  \"shortDescription\": \"Lightweight trainer\",\n  \"description\": \"Daily trainer shoe\",\n  \"brand\": \"PureFit\",\n  \"isPublished\": true\n}"
+                                                               }
+                                                  }
+                                  },
+                                  {
+                                      "name":  "Create Variant",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/admin/catalog/products/\u003cproduct-id\u003e/variants",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "admin",
+                                                                               "catalog",
+                                                                               "products",
+                                                                               "\u003cproduct-id\u003e",
+                                                                               "variants"
+                                                                           ]
+                                                              },
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"sku\": \"RSX-BLK-42\",\n  \"optionValues\": { \"color\": \"black\", \"size\": \"42\" },\n  \"price\": 89.99,\n  \"compareAtPrice\": 99.99,\n  \"currency\": \"USD\",\n  \"weightGrams\": 320,\n  \"isActive\": true,\n  \"initialStock\": 20\n}"
+                                                               }
+                                                  }
+                                  },
+                                  {
+                                      "name":  "Adjust Inventory",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/admin/catalog/variants/\u003cvariant-id\u003e/inventory-adjustments",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "admin",
+                                                                               "catalog",
+                                                                               "variants",
+                                                                               "\u003cvariant-id\u003e",
+                                                                               "inventory-adjustments"
+                                                                           ]
+                                                              },
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"quantityDelta\": 10,\n  \"reason\": \"Restock\"\n}"
+                                                               }
+                                                  }
+                                  }
+                              ]
+                 },
+                 {
+                     "name":  "Admin Orders",
+                     "item":  [
+                                  {
+                                      "name":  "List Admin Orders",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/admin/orders",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "admin",
+                                                                               "orders"
+                                                                           ]
+                                                              },
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  ""
+                                                               }
+                                                  }
+                                  },
+                                  {
+                                      "name":  "Change Order Status",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/admin/orders/\u003corder-id\u003e/status",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "admin",
+                                                                               "orders",
+                                                                               "\u003corder-id\u003e",
+                                                                               "status"
+                                                                           ]
+                                                              },
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"toStatus\": \"processing\",\n  \"reason\": \"Warehouse accepted\"\n}"
+                                                               }
+                                                  }
+                                  },
+                                  {
+                                      "name":  "Create Shipment",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/admin/orders/\u003corder-id\u003e/shipments",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "admin",
+                                                                               "orders",
+                                                                               "\u003corder-id\u003e",
+                                                                               "shipments"
+                                                                           ]
+                                                              },
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"carrier\": \"DHL\",\n  \"service\": \"Express\",\n  \"trackingNumber\": \"TRACK123456\",\n  \"markAsShipped\": true\n}"
+                                                               }
+                                                  }
+                                  }
+                              ]
+                 },
+                 {
+                     "name":  "Payment Webhooks",
+                     "item":  [
+                                  {
+                                      "name":  "Mock Payment Captured Webhook",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     },
+                                                                     {
+                                                                         "key":  "X-Webhook-Key",
+                                                                         "value":  "{{webhookKey}}"
+                                                                     }
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/webhooks/payments/mock",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "webhooks",
+                                                                               "payments",
+                                                                               "mock"
+                                                                           ]
+                                                              },
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"eventId\": \"evt_1001\",\n  \"eventType\": \"payment.captured\",\n  \"providerPaymentId\": \"mock_\u003cprovider-payment-id\u003e\",\n  \"status\": \"captured\",\n  \"amount\": 89.99,\n  \"currency\": \"USD\",\n  \"payload\": { \"source\": \"postman\" }\n}"
+                                                               }
+                                                  }
+                                  },
+                                  {
+                                      "name":  "Mock Payment Failed Webhook",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     },
+                                                                     {
+                                                                         "key":  "X-Webhook-Key",
+                                                                         "value":  "{{webhookKey}}"
+                                                                     }
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/webhooks/payments/mock",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "webhooks",
+                                                                               "payments",
+                                                                               "mock"
+                                                                           ]
+                                                              },
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"eventId\": \"evt_1002\",\n  \"eventType\": \"payment.failed\",\n  \"providerPaymentId\": \"mock_\u003cprovider-payment-id\u003e\",\n  \"status\": \"failed\",\n  \"payload\": { \"reason\": \"declined\" }\n}"
+                                                               }
+                                                  }
+                                  }
+                              ]
+                 }
+             ]
+}

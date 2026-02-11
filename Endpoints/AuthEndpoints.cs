@@ -86,6 +86,8 @@ internal static class AuthEndpoints
                 CreatedById = userId
             });
 
+        await AuthHelpers.EnsureRoleAsync(connection, userId, "customer", userId);
+
         logger.LogInformation("User registered {UserId} {Email}", userId, request.Email);
 
         var user = new UserRecord(userId, request.Email, request.Username, request.FullName, request.Location, null);

@@ -115,6 +115,14 @@ app.UseAuthorization();
 app.MapHealthEndpoints();
 app.MapAuthEndpoints();
 app.MapUserEndpoints();
+app.MapCatalogEndpoints();
+app.MapAddressEndpoints();
+app.MapCartEndpoints();
+app.MapCheckoutEndpoints();
+app.MapOrdersEndpoints();
+app.MapAdminCatalogEndpoints();
+app.MapAdminOrderEndpoints();
+app.MapWebhookEndpoints();
 
 await AuthHelpers.EnsureAdminUserAsync(app.Services);
 

@@ -1,9 +1,25 @@
 # Migrations
 
-Place SQL migrations here using Flyway naming:
+Flyway SQL migrations for PostgreSQL live in this folder.
 
-V1__init.sql
-V2__add_users.sql
-V3__add_orders.sql
+## Naming
+Use `V{number}__{description}.sql`, for example:
+- `V1__init.sql`
+- `V7__ecommerce_rbac_catalog_inventory.sql`
 
-Use Postgres-compatible SQL.
+## Current timeline
+- `V1__init.sql`
+- `V2__reorder_users_columns.sql`
+- `V3__password_hash_salt.sql`
+- `V4__refresh_tokens.sql`
+- `V5__user_security_fields.sql`
+- `V6__password_reset_and_email_verification.sql`
+- `V7__ecommerce_rbac_catalog_inventory.sql`
+- `V8__ecommerce_cart_and_orders.sql`
+- `V9__ecommerce_payments_shipments_and_audit.sql`
+
+## Run migrations
+```powershell
+./scripts/flyway.ps1 info
+./scripts/flyway.ps1 migrate
+```

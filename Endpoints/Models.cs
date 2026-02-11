@@ -17,6 +17,7 @@ internal sealed record SecurityOptions
     public int PasswordResetTokenMinutes { get; init; } = 30;
     public int EmailVerificationTokenHours { get; init; } = 24;
     public string IntrospectionKey { get; init; } = string.Empty;
+    public string PaymentWebhookKey { get; init; } = string.Empty;
 }
 
 internal sealed record RegisterRequest(string Email, string Password, string Username, string FullName, string? Location);

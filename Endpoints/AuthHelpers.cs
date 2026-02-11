@@ -18,22 +18,24 @@ internal static class AuthHelpers
 
         await using var connection = await dataSource.OpenConnectionAsync();
 
-        var exists = await connection.ExecuteScalarAsync<int>(
+        var adminId = await connection.ExecuteScalarAsync<Guid?>(
             """
-            SELECT 1
+            SELECT id
             FROM users
             WHERE deleted_at IS NULL AND lower(username) = lower(@Username)
             LIMIT 1
             """,
             new { Username = "admin" });
 
-        if (exists == 1)
+        if (adminId is not null)
         {
+            await EnsureRoleAsync(connection, adminId.Value, "customer", adminId);
+            await EnsureRoleAsync(connection, adminId.Value, "admin", adminId);
             return;
         }
 
         var (hash, salt) = HashPassword("Admin@123", security.PasswordHashIterations);
-        var id = Guid.NewGuid();
+        adminId = Guid.NewGuid();
 
         await connection.ExecuteAsync(
             """
@@ -50,9 +52,12 @@ internal static class AuthHelpers
                 Username = "admin",
                 FullName = "Admin",
                 Location = "system",
-                Id = id,
-                CreatedById = id
+                Id = adminId,
+                CreatedById = adminId
             });
+
+        await EnsureRoleAsync(connection, adminId.Value, "customer", adminId);
+        await EnsureRoleAsync(connection, adminId.Value, "admin", adminId);
     }
 
     public static (string Hash, string Salt) HashPassword(string password, int iterations)
@@ -143,8 +148,63 @@ internal static class AuthHelpers
         return Guid.TryParse(sub, out var id) ? id : null;
     }
 
+    public static async Task EnsureRoleAsync(NpgsqlConnection connection, Guid userId, string roleName, Guid? assignedById)
+    {
+        try
+        {
+            await connection.ExecuteAsync(
+                """
+                INSERT INTO user_roles (user_id, role_id, assigned_at, assigned_by_id)
+                SELECT @UserId, r.id, now(), @AssignedById
+                FROM roles r
+                WHERE lower(r.name) = lower(@RoleName)
+                  AND NOT EXISTS (
+                      SELECT 1
+                      FROM user_roles ur
+                      WHERE ur.user_id = @UserId
+                        AND ur.role_id = r.id
+                  )
+                """,
+                new
+                {
+                    UserId = userId,
+                    RoleName = roleName,
+                    AssignedById = assignedById
+                });
+        }
+        catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.UndefinedTable)
+        {
+            // Roles tables are not available before ecommerce migrations; ignore.
+        }
+    }
+
     public static async Task<bool> IsAdminAsync(NpgsqlConnection connection, Guid userId)
     {
+        try
+        {
+            var exists = await connection.ExecuteScalarAsync<int>(
+                """
+                SELECT 1
+                FROM user_roles ur
+                INNER JOIN roles r ON r.id = ur.role_id
+                INNER JOIN users u ON u.id = ur.user_id
+                WHERE ur.user_id = @UserId
+                  AND u.deleted_at IS NULL
+                  AND lower(r.name) = 'admin'
+                LIMIT 1
+                """,
+                new { UserId = userId });
+
+            if (exists == 1)
+            {
+                return true;
+            }
+        }
+        catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.UndefinedTable)
+        {
+            // Fallback for pre-ecommerce schema.
+        }
+
         var username = await connection.ExecuteScalarAsync<string?>(
             "SELECT username FROM users WHERE id = @Id AND deleted_at IS NULL",
             new { Id = userId });
